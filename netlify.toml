@@ -1,0 +1,7 @@
+[build]
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/spam"
+  to = "/.netlify/functions/spam"
+  status = 200
