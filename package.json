@@ -1,0 +1,5 @@
+{
+  "name": "kahoot-spam",
+  "version": "1.0.0",
+  "dependencies": { "ws": "^8.18.0" }
+}
