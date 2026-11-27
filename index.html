@@ -1,0 +1,42 @@
+<div class="field"><label>Ник</label><input id="nick" type="text" placeholder="Bot" maxlength="12"></div>
+  </div>
+  <button class="btn" id="go">Запустить</button>
+  <button class="btn stop" id="stop">Остановить</button>
+  <div class="st" id="st"></div>
+  <div class="cnt" id="cntbox">
+    <div><div class="n" id="ok">0</div><div class="l">Вошло</div></div>
+    <div><div class="n" id="bad">0</div><div class="l">Отказ</div></div>
+  </div>
+</div>
+<div class="log" id="log"></div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  let run=false,abort=false;
+  function log(m,c){const d=document.createElement('div');if(c)d.className=c;d.textContent='› '+m;$('log').appendChild(d);$('log').scrollTop=$('log').scrollHeight;if($('log').children.length>80)$('log').removeChild($('log').firstChild)}
+  function st(m,c){$('st').textContent=m;$('st').className='st'+(c?' '+c:'')}
+  async function go(){
+    const pin=$('pin').value.trim(),n=parseInt($('cnt').value,10)50,base=$('nick').value.trim()'Bot';
+    if(!/^\d{6,10}$/.test(pin)){st('PIN 6–10 цифр','err');return}
+    run=true;abort=false;let ok=0,bad=0;
+    $('go').disabled=true;$('stop').style.display='block';$('cntbox').style.display='flex';
+    $('ok').textContent='0';$('bad').textContent='0';
+    st('Отправка на сервер...','');log('Запрос: '+n+' ботов в '+pin);
+    try {
+      const res=await fetch('/api/spam',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,count:n,nick:base})});
+      if(!res.ok){const t=await res.text();throw new Error('HTTP '+res.status+': '+t.slice(0,200))}
+      const data=await res.json();
+      ok=data.joined;bad=data.failed;
+      $('ok').textContent=ok;$('bad').textContent=bad;
+      st('Готово. Вошло: '+ok+' из '+n,ok>0?'ok':'err');
+      (data.results||[]).forEach(r=>log(r.name+' → '+(r.ok?'вошёл':'отказ ('+r.reason+')'),r.ok?'ok':'err'));
+    }catch(e){st('Ошибка: '+e.message,'err');log('Ошибка: '+e.message,'err')}
+    finally{run=false;$('go').disabled=false;$('stop').style.display='none'}
+  }
+  $('go').onclick=go;
+  $('stop').onclick=()=>{abort=true;st('Останавливаю...','')};
+  ['pin','cnt','nick'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')go()}));
+})();
+</script>
+</body>
+</html>
